@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit Note' if editing else 'New Note' }} · Card Catalog{% endblock %}
+{% block content %}
+
+<div class="auth-wrap">
+    <div class="index-card auth-card">
+        <div class="card-tab">{{ 'EDIT' if editing else 'NEW' }}</div>
+        <h1 class="card-title">{{ 'Edit note' if editing else 'New note' }}</h1>
+
+        <form method="POST" action="{{ form_action }}" class="stack-form">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <label class="field-label" for="title">Title</label>
+            <input class="field-input" type="text" id="title" name="title" maxlength="100"
+                   value="{{ values.title }}" required autofocus>
+
+            <label class="field-label" for="content">Content</label>
+            <textarea class="field-input field-textarea" id="content" name="content" rows="8" maxlength="5000" required>{{ values.content }}</textarea>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">{{ 'Save changes' if editing else 'Create note' }}</button>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-ghost">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

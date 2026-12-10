@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Error {{ code }} · Card Catalog{% endblock %}
+{% block content %}
+<div class="empty-state">
+    <p class="empty-mark">— error {{ code }} —</p>
+    <p>{{ message }}</p>
+    <a href="{{ url_for('index') }}" class="btn btn-primary">Back to the catalog</a>
+</div>
+{% endblock %}

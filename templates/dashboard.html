@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Your Notes · Card Catalog{% endblock %}
+{% block content %}
+
+<div class="dashboard-head">
+    <div>
+        <p class="eyebrow">Drawer of {{ session.get('username') }}</p>
+        <h1 class="page-title">Your notes</h1>
+    </div>
+    <a href="{{ url_for('new_note') }}" class="btn btn-primary">+ New note</a>
+</div>
+
+<form method="GET" action="{{ url_for('dashboard') }}" class="search-bar" role="search">
+    <label class="sr-only" for="q">Search notes</label>
+    <input class="field-input" type="search" id="q" name="q" value="{{ q }}" maxlength="100" placeholder="Search titles and content">
+    <button type="submit" class="btn btn-ghost">Search</button>
+    {% if q %}<a href="{{ url_for('dashboard') }}" class="btn btn-ghost">Clear</a>{% endif %}
+</form>
+
+{% if total == 0 %}
+<div class="empty-state">
+    {% if q %}
+    <p class="empty-mark">— no matches —</p>
+    <p>Nothing in your drawer matches “{{ q }}”.</p>
+    {% else %}
+    <p class="empty-mark">— catalog empty —</p>
+    <p>Nothing filed yet. Add your first note to start the drawer.</p>
+    <a href="{{ url_for('new_note') }}" class="btn btn-primary">Write a note</a>
+    {% endif %}
+</div>
+{% else %}
+<div class="card-grid">
+    {% for note in notes %}
+    <div class="index-card note-card">
+        <div class="card-tab">No. {{ '%03d'|format(offset + loop.index) }}{% if note.pinned %} · pinned{% endif %}</div>
+        <h2 class="note-title">{{ note.title }}</h2>
+        <p class="note-content">{{ note.content }}</p>
+        <div class="note-meta">
+            <span>Updated {{ note.updated_at }} UTC</span>
+        </div>
+        <div class="note-actions">
+            <a href="{{ url_for('edit_note', note_id=note.id) }}" class="btn btn-ghost">Edit</a>
+            <form method="POST" action="{{ url_for('pin_note', note_id=note.id) }}">
+                <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-ghost">{{ 'Unpin' if note.pinned else 'Pin' }}</button>
+            </form>
+            <form method="POST" action="{{ url_for('delete_note', note_id=note.id) }}"
+                  data-confirm="Delete this note? This cannot be undone.">
+                <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-danger">Delete</button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% if pages > 1 %}
+<nav class="pager" aria-label="Pages">
+    {% if page > 1 %}<a class="btn btn-ghost" href="{{ url_for('dashboard', q=q or None, page=page - 1) }}">Previous</a>{% endif %}
+    <span>Page {{ page }} of {{ pages }}</span>
+    {% if page < pages %}<a class="btn btn-ghost" href="{{ url_for('dashboard', q=q or None, page=page + 1) }}">Next</a>{% endif %}
+</nav>
+{% endif %}
+{% endif %}
+
+{% endblock %}

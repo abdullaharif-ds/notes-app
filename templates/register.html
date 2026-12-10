@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Register · Card Catalog{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+    <div class="index-card auth-card">
+        <div class="card-tab">NEW&nbsp;ENTRY</div>
+        <h1 class="card-title">Create an account</h1>
+        <p class="card-subtitle">Get your own drawer in the catalog.</p>
+
+        <form method="POST" class="stack-form">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <label class="field-label" for="username">Username</label>
+            <input class="field-input" type="text" id="username" name="username" minlength="3" maxlength="32" pattern="[A-Za-z0-9_]+" title="Letters, numbers and underscores" required autofocus>
+
+            <label class="field-label" for="password">Password</label>
+            <input class="field-input" type="password" id="password" name="password" minlength="8" maxlength="128" required>
+
+            <label class="field-label" for="confirm_password">Confirm password</label>
+            <input class="field-input" type="password" id="confirm_password" name="confirm_password" minlength="8" maxlength="128" required>
+
+            <button type="submit" class="btn btn-primary">Create account</button>
+        </form>
+
+        <p class="card-footnote">Already registered? <a href="{{ url_for('login') }}">Log in</a>.</p>
+    </div>
+</div>
+{% endblock %}
